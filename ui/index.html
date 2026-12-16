@@ -60,8 +60,6 @@
     overlay.classList.add('done');
     setTimeout(function(){ overlay.remove(); }, 350);
   }
-  overlay.addEventListener('pointerdown', finishEntry);
-  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') finishEntry(); }, true);
   requestAnimationFrame(function(){ requestAnimationFrame(function(){
     overlay.classList.add('play');
     var safety = setTimeout(function(){ overlay.remove(); }, 7000);
@@ -75,7 +73,7 @@
       <div class="vedas-dots" aria-hidden="true"><i></i><i></i><i></i></div>
       <div class="brand">
         <div class="brand-logo" aria-hidden="true">
-          <img src="logo.svg" alt="" class="brand-logo-img" />
+          <img src="logo-head.svg" alt="" class="brand-logo-img" />
         </div>
         <div class="brand-text">
           <span class="brand-name">FOX</span>
@@ -256,13 +254,54 @@
       <div class="advanced-workspace" id="advanced-workspace">
         
         <section class="view active" id="view-dashboard">
+          <article class="panel quota-card">
+              <div class="card-head">
+                <div>
+                  <h3 id="primary-pkg-title">GENEL KOTA</h3>
+                  <span class="card-sub" id="primary-pkg-dates">Dönem bilgisi bekleniyor</span>
+                </div>
+                <span class="badge olive mono" id="primary-pkg-pct">—%</span>
+              </div>
+              <div class="quota-body">
+                <div class="ring-wrap">
+                  <svg class="quota-ring" viewBox="0 0 140 140">
+                    <circle class="ring-bg" cx="70" cy="70" r="56" />
+                    <circle class="ring-fg" id="primary-ring-fg" cx="70" cy="70" r="56" stroke-dasharray="351.86" stroke-dashoffset="351.86" />
+                  </svg>
+                  <div class="ring-center">
+                    <span class="ring-big mono" id="primary-rem-gb">—</span>
+                    <span class="ring-unit">GB KALAN</span>
+                  </div>
+                </div>
+                <div class="quota-stats">
+                  <div class="q-stat">
+                    <span class="q-lbl">Toplam Kota</span>
+                    <strong class="mono" id="primary-total-gb">—</strong>
+                  </div>
+                  <div class="q-stat">
+                    <span class="q-lbl">Kullanılan</span>
+                    <strong class="mono" id="primary-used-gb">—</strong>
+                  </div>
+                  <div class="q-stat">
+                    <span class="q-lbl">Günlük Güvenli Bütçe</span>
+                    <strong class="mono accent-brass" id="primary-daily-gb">—</strong>
+                  </div>
+                  <div class="q-stat">
+                    <span class="q-lbl">Kalan Süre</span>
+                    <strong class="mono" id="primary-rem-time">—</strong>
+                  </div>
+                </div>
+              </div>
+              <div class="quota-foot-note hidden" id="low-quota-note"></div>
+            </article>
+          
           <div class="panel hero-card corner-frame" id="hero-card">
             <div class="hero-left">
               <div class="hero-status-row">
                 <span class="hero-beacon" id="hero-beacon"></span>
                 <div>
                   <h2 class="hero-title" id="hero-title">Bağlantı Durumu Kontrol Ediliyor…</h2>
-                  <p class="hero-sub" id="hero-sub">wifi.gsb.gov.tr ve internet erişimi sorgulanıyor</p>
+                  <p class="hero-sub" id="hero-sub">Bağlantı durumu alınıyor</p>
                 </div>
               </div>
 
@@ -274,7 +313,7 @@
 
               <div class="dns-quota-callout hidden" id="portal-dns-callout">
                 <div>
-                  <strong>Kota / Portal DNS nedeniyle gizlenmiş olabilir</strong>
+                  <strong>Kota görünmüyor olabilir</strong>
                   <span class="muted" id="portal-dns-callout-desc">Aktif DNS wifi.gsb.gov.tr adresini çözümleyemiyor.</span>
                 </div>
                 <button type="button" class="secondary-btn sm" id="btn-portal-see-quota">DNS'i Kapat ve Kotayı Gör</button>
@@ -294,7 +333,7 @@
                   <span class="meta-val mono" id="meta-login-time">—</span>
                 </div>
                 <div class="meta-chip">
-                  <span class="meta-lbl">GECİKME / ÇIKIŞ ZAMANLAYICI</span>
+                  <span class="meta-lbl">GECİKME</span>
                   <span class="meta-val mono" id="meta-latency">—</span>
                 </div>
               </div>
@@ -336,46 +375,7 @@
           
           <div class="bento-grid">
             
-            <article class="panel quota-card">
-              <div class="card-head">
-                <div>
-                  <h3 id="primary-pkg-title">GENEL KOTA</h3>
-                  <span class="card-sub" id="primary-pkg-dates">Dönem bilgisi bekleniyor</span>
-                </div>
-                <span class="badge olive mono" id="primary-pkg-pct">—%</span>
-              </div>
-              <div class="quota-body">
-                <div class="ring-wrap">
-                  <svg class="quota-ring" viewBox="0 0 140 140">
-                    <circle class="ring-bg" cx="70" cy="70" r="56" />
-                    <circle class="ring-fg" id="primary-ring-fg" cx="70" cy="70" r="56" stroke-dasharray="351.86" stroke-dashoffset="351.86" />
-                  </svg>
-                  <div class="ring-center">
-                    <span class="ring-big mono" id="primary-rem-gb">—</span>
-                    <span class="ring-unit">GB KALAN</span>
-                  </div>
-                </div>
-                <div class="quota-stats">
-                  <div class="q-stat">
-                    <span class="q-lbl">Toplam Kota</span>
-                    <strong class="mono" id="primary-total-gb">—</strong>
-                  </div>
-                  <div class="q-stat">
-                    <span class="q-lbl">Kullanılan</span>
-                    <strong class="mono" id="primary-used-gb">—</strong>
-                  </div>
-                  <div class="q-stat">
-                    <span class="q-lbl">Günlük Güvenli Bütçe</span>
-                    <strong class="mono accent-brass" id="primary-daily-gb">—</strong>
-                  </div>
-                  <div class="q-stat">
-                    <span class="q-lbl">Kalan Süre</span>
-                    <strong class="mono" id="primary-rem-time">—</strong>
-                  </div>
-                </div>
-              </div>
-              <div class="quota-foot-note hidden" id="low-quota-note"></div>
-            </article>
+            
 
             
             <article class="panel quota-card">
@@ -757,7 +757,7 @@
                   </div>
                   <div class="setting-row">
                     <div>
-                      <strong>Otomatik GSBWIFI Ağına Geç</strong>
+                      <strong>Ağa Otomatik Bağlan</strong>
                       <span>Portal erişilemezse hedef Wi-Fi ağına geçer.</span>
                     </div>
                     <label class="switch"><input type="checkbox" data-setting="auto_switch_wifi" /><span class="slider"></span></label>
@@ -819,17 +819,24 @@
                   </div>
                   <div class="setting-row">
                     <div>
-                      <strong>Kapatınca Sistem Tepsisine Küçült</strong>
+                      <strong>Kapatınca Tepsiye Küçült</strong>
                       <span>Arka planda Auto-Pilot çalışmaya devam eder.</span>
                     </div>
                     <label class="switch"><input type="checkbox" data-setting="minimize_to_tray" /><span class="slider"></span></label>
                   </div>
                   <div class="setting-row">
                     <div>
-                      <strong>Masaüstü Bildirimleri</strong>
+                      <strong>Bildirimler</strong>
                       <span>Bağlantı, kota ve cihaz uyarılarını göster.</span>
                     </div>
                     <label class="switch"><input type="checkbox" data-setting="notifications" /><span class="slider"></span></label>
+                  </div>
+                  <div class="setting-row">
+                    <div>
+                      <strong>Bağlantı Durumunu Anlık Yenile</strong>
+                      <span>Wi-Fi durumu sık denetlenir, panel anında güncellenir.</span>
+                    </div>
+                    <label class="switch"><input type="checkbox" data-setting="fast_connection_watch" /><span class="slider"></span></label>
                   </div>
                 </div>
               </article>

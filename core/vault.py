@@ -110,6 +110,7 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     "start_with_windows": False,
     "start_minimized": False,
     "check_interval_sec": 20,
+    "fast_connection_watch": True,
     "quota_poll_sec": 300,
     "aggressive_retries": 6,
     "peak_hour_mode": True,

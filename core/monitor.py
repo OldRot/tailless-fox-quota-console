@@ -205,11 +205,22 @@ class FoxEngine:
     def _initial_probe(self) -> None:
         self.refresh_all(force_portal=True)
     def _bandwidth_loop(self) -> None:
+        tick = 0
         while not self._stop_event.wait(1.0):
             sample = self.bandwidth.sample()
             with self._lock:
                 self._bw = sample
             self._emit("bandwidth", sample)
+            tick += 1
+            if tick % 2 == 0 and self.vault.get_settings().get("fast_connection_watch", True):
+                wifi = get_wifi_info()
+                degisti = False
+                with self._lock:
+                    degisti = wifi.get("ssid") != self._wifi.get("ssid") or wifi.get("bssid") != self._wifi.get("bssid") or wifi.get("state") != self._wifi.get("state") or abs(int(wifi.get("signal", 0)) - int(self._wifi.get("signal", 0))) > 2
+                    if degisti:
+                        self._wifi = wifi
+                if degisti:
+                    self._emit("state", self.get_snapshot())
     def _autopilot_loop(self) -> None:
         while not self._stop_event.wait(3.0):
             settings = self.vault.get_settings()

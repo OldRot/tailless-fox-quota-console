@@ -349,8 +349,12 @@ dialog.modal-dialog {
 ::-webkit-scrollbar-thumb:hover {
   background: #55555c;
 }
+body:has(.fox-entry) {
+  overflow: hidden;
+}
 .fox-entry {
   position: fixed;
+  overflow: hidden;
   inset: 0;
   z-index: 100;
   background: #0a0a0a;
