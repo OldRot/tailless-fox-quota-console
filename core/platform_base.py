@@ -1,0 +1,26 @@
+from __future__ import annotations
+from abc import ABC, abstractmethod
+from typing import Any
+PROTOCOL_CONTRACT_VERSION = "2.0"
+class SecretStoreAdapter(ABC):
+    pass
+    @abstractmethod
+    def encrypt(self, plaintext: str) -> str: ...
+    @abstractmethod
+    def decrypt(self, ciphertext: str) -> str: ...
+class WifiAdapter(ABC):
+    pass
+    @abstractmethod
+    def get_wifi_info(self) -> dict[str, Any]: ...
+    @abstractmethod
+    def scan_access_points(self, active_scan: bool = True) -> dict[str, Any]: ...
+    @abstractmethod
+    def connect_ssid(self, ssid: str, timeout_sec: int = 18) -> tuple[bool, str]: ...
+    @abstractmethod
+    def connect_bssid(self, ssid: str, bssid: str, timeout_sec: int = 14) -> tuple[bool, str, bool]: ...
+class NotifierAdapter(ABC):
+    pass
+    @abstractmethod
+    def notify(self, title: str, message: str) -> None: ...
+    @abstractmethod
+    def update_status(self, snapshot: dict[str, Any]) -> None: ...

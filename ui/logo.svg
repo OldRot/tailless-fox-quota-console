@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-24 -52 248 248" role="img" aria-label="Tailless Fox — nine-tailed fox emblem">
+  <defs>
+    <linearGradient id="logoGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#8f8f8f"/>
+    </linearGradient>
+    <linearGradient id="logoFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#b4b4b4"/>
+    </linearGradient>
+    <linearGradient id="logoTail" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9a9a9a"/>
+      <stop offset="1" stop-color="#4a4a4a"/>
+    </linearGradient>
+    <filter id="earBlur" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="1.2"/>
+    </filter>
+  </defs>
+  <circle cx="100" cy="72" r="118" fill="#0a0a0a"/>
+  <circle cx="100" cy="72" r="118" fill="none" stroke="#333333" stroke-width="2"/>
+  <path fill="url(#logoFill)" d="M42 14 L74 42 L100 50 L126 42 L158 14 L150 74 L160 92 L146 104 L100 150 L54 104 L40 92 L50 74 Z"/>
+  <g filter="url(#earBlur)" fill="none" stroke="#a3a3a3" stroke-width="2.6" stroke-linecap="round">
+    <path d="M58 32 L76 52"/>
+    <path d="M142 32 L124 52"/>
+  </g>
+  <polygon fill="#050505" points="70,94 92,99 76,108"/>
+  <polygon fill="#050505" points="130,94 108,99 124,108"/>
+  <polygon fill="#050505" points="93,126 107,126 100,138"/>
+</svg>
