@@ -1,5 +1,6 @@
 from __future__ import annotations
 import ctypes
+import http.server
 import json
 import os
 from pathlib import Path
@@ -137,6 +138,138 @@ class DesktopAPI:
         return self.engine.vault.verify_admin(password)
     def admin_lock(self) -> dict[str, Any]:
         return self.engine.vault.lock_admin()
+def _window_png(win: Any) -> bytes | None:
+    try:
+        from ctypes import wintypes
+        from PIL import Image
+    except Exception:
+        return None
+    user32 = ctypes.windll.user32
+    hwnd = 0
+    try:
+        hwnd = int(user32.FindWindowW(None, "Fox") or 0)
+    except Exception:
+        hwnd = 0
+    if not hwnd:
+        try:
+            hwnd = int(win.native)
+        except Exception:
+            return None
+    gdi32 = ctypes.windll.gdi32
+    class RECT(ctypes.Structure):
+        _fields_ = [("l", ctypes.c_long), ("t", ctypes.c_long), ("r", ctypes.c_long), ("b", ctypes.c_long)]
+    rect = RECT()
+    if not user32.GetWindowRect(hwnd, ctypes.byref(rect)):
+        return None
+    w = rect.r - rect.l
+    h = rect.b - rect.t
+    if w <= 0 or h <= 0:
+        return None
+    hdc_screen = user32.GetDC(hwnd)
+    hdc_mem = gdi32.CreateCompatibleDC(hdc_screen)
+    hbmp = gdi32.CreateCompatibleBitmap(hdc_screen, w, h)
+    gdi32.SelectObject(hdc_mem, hbmp)
+    user32.PrintWindow(hwnd, hdc_mem, 2)
+    class BITMAPINFOHEADER(ctypes.Structure):
+        _fields_ = [("biSize", wintypes.DWORD), ("biWidth", wintypes.LONG), ("biHeight", wintypes.LONG), ("biPlanes", wintypes.WORD), ("biBitCount", wintypes.WORD), ("biCompression", wintypes.DWORD), ("biSizeImage", wintypes.DWORD), ("biXPelsPerMeter", wintypes.LONG), ("biYPelsPerMeter", wintypes.LONG), ("biClrUsed", wintypes.DWORD), ("biReserved", wintypes.DWORD)]
+    class BMI(ctypes.Structure):
+        _fields_ = [("bmiHeader", BITMAPINFOHEADER), ("bmiColors", wintypes.DWORD * 3)]
+    bmi = BMI()
+    bmi.bmiHeader.biSize = ctypes.sizeof(BITMAPINFOHEADER)
+    bmi.bmiHeader.biWidth = w
+    bmi.bmiHeader.biHeight = -h
+    bmi.bmiHeader.biPlanes = 1
+    bmi.bmiHeader.biBitCount = 32
+    buf = ctypes.create_string_buffer(w * h * 4)
+    gdi32.GetDIBits(hdc_mem, hbmp, 0, h, buf, ctypes.byref(bmi), 0)
+    img = Image.frombuffer("RGBX", (w, h), buf.raw, "raw", "RGBX", 0, 1).convert("RGB")
+    gdi32.DeleteObject(hbmp)
+    gdi32.DeleteDC(hdc_mem)
+    user32.ReleaseDC(hwnd, hdc_screen)
+    import io as _io
+    out = _io.BytesIO()
+    img.save(out, format="PNG")
+    return out.getvalue()
+def _start_control_server(engine: FoxEngine, window_ref: dict[str, Any]) -> Any:
+    import secrets
+    from core.vault import APP_DIR
+    token = secrets.token_hex(16)
+    try:
+        APP_DIR.mkdir(parents=True, exist_ok=True)
+        (APP_DIR / "control-token.txt").write_text(token, encoding="utf-8")
+    except OSError:
+        pass
+    class Handler(http.server.BaseHTTPRequestHandler):
+        def log_message(self, format: str, *args: Any) -> None:
+            pass
+        def _json(self, obj: Any, code: int = 200) -> None:
+            body = json.dumps(obj, ensure_ascii=False).encode("utf-8")
+            self.send_response(code)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+        def _auth(self) -> bool:
+            return self.headers.get("X-Fox-Token", "") == token
+        def do_GET(self) -> None:
+            if not self._auth():
+                self._json({"ok": False, "message": "token"}, 401)
+                return
+            if self.path == "/state":
+                self._json(engine.get_snapshot())
+            elif self.path == "/screenshot":
+                png = _window_png(window_ref.get("win"))
+                if png is None:
+                    self._json({"ok": False, "message": "pencere yok"}, 404)
+                    return
+                self.send_response(200)
+                self.send_header("Content-Type", "image/png")
+                self.send_header("Content-Length", str(len(png)))
+                self.end_headers()
+                self.wfile.write(png)
+            else:
+                self._json({"ok": False, "message": "bilinmeyen yol"}, 404)
+        def do_POST(self) -> None:
+            if not self._auth():
+                self._json({"ok": False, "message": "token"}, 401)
+                return
+            length = int(self.headers.get("Content-Length", "0") or 0)
+            raw = self.rfile.read(length) if length else b"{}"
+            try:
+                data = json.loads(raw.decode("utf-8"))
+            except Exception:
+                data = {}
+            win = window_ref.get("win")
+            if self.path == "/eval":
+                if win is None:
+                    self._json({"ok": False, "message": "pencere yok"}, 404)
+                    return
+                try:
+                    result = win.evaluate_js(str(data.get("js", "")))
+                    self._json({"ok": True, "result": result})
+                except Exception as exc:
+                    self._json({"ok": False, "message": str(exc)}, 500)
+            elif self.path == "/admin":
+                res = engine.vault.verify_admin(str(data.get("password", "")))
+                if res.get("ok") and win is not None:
+                    try:
+                        win.evaluate_js("document.documentElement.classList.add('fox-admin'); var a=document.getElementById('admin-login-row'), b=document.getElementById('admin-active-row'); if(a) a.classList.add('hidden'); if(b) b.classList.remove('hidden');")
+                    except Exception:
+                        pass
+                self._json(res)
+            elif self.path == "/admin-lock":
+                res = engine.vault.lock_admin()
+                if win is not None:
+                    try:
+                        win.evaluate_js("document.documentElement.classList.remove('fox-admin'); var a=document.getElementById('admin-login-row'), b=document.getElementById('admin-active-row'); if(a) a.classList.remove('hidden'); if(b) b.classList.add('hidden');")
+                    except Exception:
+                        pass
+                self._json(res)
+            else:
+                self._json({"ok": False, "message": "bilinmeyen yol"}, 404)
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 8799), Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    return server
 def main() -> None:
     mutex = _acquire_single_instance()
     if mutex is None:
@@ -217,6 +350,7 @@ def main() -> None:
     win.events.loaded += on_loaded
     tray.start()
     engine.start()
+    _start_control_server(engine, window_ref)
     try:
         webview.start(gui="edgechromium", debug=False)
     finally:
