@@ -16,3 +16,4 @@ config.ini
 config.json
 quota_history.json
 *.env
+nuitka-crash-report.xml
