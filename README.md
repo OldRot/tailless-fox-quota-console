@@ -29,7 +29,7 @@ KYK / GSB yurt ağları (`GSBWIFI` / `wifi.gsb.gov.tr`) için modern masaüstü 
 
 ### 1. Hazır Sürümler
 Hazır sürümler bu deponun Releases bölümünde yayınlanır:
-- **`Fox-release.apk`** — Android sürümü (R8 ile karıştırılmış, imzalı).
+- **`Fox.apk`** — Android sürümü (R8 ile karıştırılmış, imzalı).
 - **`Fox.exe`** — Masaüstü taşınabilir sürüm (Nuitka ile derlenir, `build_exe.ps1`).
 
 ### 2. Kaynak Koddan Çalıştırma
