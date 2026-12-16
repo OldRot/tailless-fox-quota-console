@@ -214,6 +214,8 @@ class Vault:
             salt = base64.b64decode(rec["salt"])
             expected = base64.b64decode(rec["hash"])
             iterations = int(rec.get("iterations", 240000))
+            if iterations < 1000 or iterations > 1000000:
+                return {"ok": False, "message": "Yönetici kaydı bozuk."}
         except Exception:
             return {"ok": False, "message": "Yönetici kaydı bozuk."}
         digest = hashlib.pbkdf2_hmac("sha256", (password or "").encode("utf-8"), salt, iterations)
