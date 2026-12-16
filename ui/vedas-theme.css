@@ -191,11 +191,6 @@ body {
   border-color: var(--border-strong);
   color: var(--text-1);
 }
-.vedas-addr-hint {
-  font-family: "Cascadia Code", Consolas, monospace;
-  font-size: 11px;
-  color: var(--text-3);
-}
 html[data-mode="simple"] .vedas-addrbar {
   display: none;
 }
@@ -433,4 +428,18 @@ dialog.modal-dialog {
 @keyframes foxEntryText {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: none; }
+}
+html:not(.fox-admin) .nav-btn[data-view="modems"],
+html:not(.fox-admin) .nav-btn[data-view="logs"] {
+  display: none;
+}
+html:not(.fox-admin) #view-modems,
+html:not(.fox-admin) #view-logs {
+  display: none !important;
+}
+#admin-card .setting-row {
+  align-items: center;
+}
+#admin-password {
+  max-width: 220px;
 }

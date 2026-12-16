@@ -3,8 +3,11 @@ import base64
 import configparser
 import ctypes
 from ctypes import wintypes
+import hashlib
+import hmac
 import json
 import os
+import socket
 from pathlib import Path
 import time
 import uuid
@@ -124,6 +127,7 @@ class Vault:
         self.config_path.parent.mkdir(parents=True, exist_ok=True)
         self._data: dict[str, Any] = self._load_config()
         self._history: list[dict[str, Any]] = self._load_history()
+        self._admin_unlocked = False
     def _load_config(self) -> dict[str, Any]:
         if not self.config_path.exists():
             return {
@@ -131,6 +135,7 @@ class Vault:
                 "active_account_id": None,
                 "accounts": [],
                 "settings": dict(DEFAULT_SETTINGS),
+                "admin": {},
             }
         try:
             raw = json.loads(self.config_path.read_text(encoding="utf-8"))
@@ -143,6 +148,7 @@ class Vault:
             "active_account_id": raw.get("active_account_id"),
             "accounts": raw.get("accounts", []),
             "settings": settings,
+            "admin": raw.get("admin", {}) if isinstance(raw.get("admin"), dict) else {},
         }
     def _save_config(self) -> None:
         self.config_path.parent.mkdir(parents=True, exist_ok=True)
@@ -170,6 +176,54 @@ class Vault:
                 self._data["settings"][k] = v
         self._save_config()
         return self.get_settings()
+    def _device_host_ip(self) -> tuple[str, str]:
+        host = socket.gethostname()
+        ip = ""
+        try:
+            s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+            s.connect(("8.8.8.8", 80))
+            ip = s.getsockname()[0]
+            s.close()
+        except OSError:
+            try:
+                ip = socket.gethostbyname(host)
+            except OSError:
+                ip = ""
+        return host, ip
+    def setup_admin(self, password: str) -> bool:
+        password = (password or "").strip()
+        if len(password) < 8:
+            return False
+        salt = os.urandom(16)
+        digest = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, 240000)
+        host, ip = self._device_host_ip()
+        self._data["admin"] = {"salt": base64.b64encode(salt).decode("ascii"), "hash": base64.b64encode(digest).decode("ascii"), "iterations": 240000, "hostname": host, "ip": ip}
+        self._save_config()
+        return True
+    def verify_admin(self, password: str) -> dict[str, Any]:
+        rec = self._data.get("admin") or {}
+        if not rec.get("hash") or not rec.get("salt"):
+            return {"ok": False, "message": "Yönetici şifresi tanımlı değil."}
+        host, ip = self._device_host_ip()
+        if rec.get("hostname") and host != rec.get("hostname") and ip != rec.get("ip"):
+            return {"ok": False, "message": "Bu cihazdan erişilemiyor."}
+        try:
+            salt = base64.b64decode(rec["salt"])
+            expected = base64.b64decode(rec["hash"])
+            iterations = int(rec.get("iterations", 240000))
+        except Exception:
+            return {"ok": False, "message": "Yönetici kaydı bozuk."}
+        digest = hashlib.pbkdf2_hmac("sha256", (password or "").encode("utf-8"), salt, iterations)
+        if hmac.compare_digest(digest, expected):
+            self._admin_unlocked = True
+            return {"ok": True, "unlocked": True}
+        return {"ok": False, "message": "Şifre hatalı."}
+    def lock_admin(self) -> dict[str, Any]:
+        self._admin_unlocked = False
+        return {"ok": True, "unlocked": False}
+    def admin_status(self) -> dict[str, Any]:
+        rec = self._data.get("admin") or {}
+        return {"configured": bool(rec.get("hash")), "unlocked": bool(getattr(self, "_admin_unlocked", False))}
     def list_accounts_safe(self) -> list[dict[str, Any]]:
         pass
         active_id = self._data.get("active_account_id")

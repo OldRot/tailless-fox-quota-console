@@ -131,6 +131,12 @@ class DesktopAPI:
     def update_settings(self, patch: dict[str, Any]) -> dict[str, Any]:
         updated = self.engine.update_settings(patch)
         return {"ok": True, "settings": updated}
+    def admin_status(self) -> dict[str, Any]:
+        return self.engine.vault.admin_status()
+    def admin_unlock(self, password: str) -> dict[str, Any]:
+        return self.engine.vault.verify_admin(password)
+    def admin_lock(self) -> dict[str, Any]:
+        return self.engine.vault.lock_admin()
 def main() -> None:
     mutex = _acquire_single_instance()
     if mutex is None:

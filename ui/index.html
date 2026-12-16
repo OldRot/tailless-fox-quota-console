@@ -112,29 +112,10 @@
         </button>
       </nav>
 
-      <div class="sidebar-footer">
-        <div class="autopilot-chip" id="sidebar-autopilot">
-          <span class="pulse-dot"></span>
-          <div class="chip-info">
-            <span class="chip-title">Auto-Pilot</span>
-            <span class="chip-sub" id="sidebar-autopilot-text">Aktif</span>
-          </div>
-          <label class="switch small" aria-label="Auto-Pilot aç/kapat">
-            <input type="checkbox" id="quick-autopilot-toggle" checked />
-            <span class="slider"></span>
-          </label>
-        </div>
-
-        <button type="button" class="ghost-btn full" id="btn-open-portal">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-          <span>Portal Sayfası</span>
-        </button>
-      </div>
     </aside>
 
     <div class="vedas-addrbar" aria-hidden="true">
       <span class="vedas-addr">⌕ <span id="vedasAddr">fox://genel-bakis</span></span>
-      <span class="vedas-addr-hint">yerel panel · 127.0.0.1</span>
     </div>
 
     
@@ -148,11 +129,6 @@
         </div>
         <div class="topbar-right">
           
-          <div class="mode-switch" role="group" aria-label="Arayüz modu">
-            <button type="button" class="mode-btn" data-ui-mode="simple" title="Basit ve sade görünüm (Ctrl+M)">Sade</button>
-            <button type="button" class="mode-btn active" data-ui-mode="advanced" title="Tüm araçlar ve detaylı görünüm (Ctrl+M)">Gelişmiş</button>
-          </div>
-
           <div class="active-acc-pill" id="topbar-account-pill" title="Aktif hesap">
             <span class="acc-dot"></span>
             <span id="topbar-account-name">Hesap seçilmedi</span>
@@ -345,10 +321,6 @@
                 <button type="button" class="seg-btn" data-policy="auto">Otomatik At</button>
                 <button type="button" class="seg-btn" data-policy="never">Bildir</button>
               </div>
-            </div>
-            <div class="strip-group">
-              <span class="strip-lbl">YOĞUN SAAT</span>
-              <label class="switch small" title="Akşam yoğunluğunda paralel kapı açma ve ViewState atlama"><input type="checkbox" data-setting="peak_hour_mode" /><span class="slider"></span></label>
             </div>
             <div class="strip-group">
               <span class="strip-lbl">OTOMATİK ÇIKIŞ</span>
@@ -859,6 +831,26 @@
                     </div>
                     <label class="switch"><input type="checkbox" data-setting="notifications" /><span class="slider"></span></label>
                   </div>
+                </div>
+              </article>
+
+              <article class="panel" id="admin-card">
+                <h3>YÖNETİCİ GİRİŞİ</h3>
+                <p class="card-sub">Modem &amp; Radar ve Günlük sekmeleri yalnızca yönetici girişinden sonra görünür. Yönetici şifresi yalnızca bu cihazda tanımlıdır.</p>
+                <div class="setting-row" id="admin-login-row">
+                  <div>
+                    <strong>Yönetici Şifresi</strong>
+                    <span id="admin-message">Şifre ile giriş yapın.</span>
+                  </div>
+                  <input type="password" class="text-input sm" id="admin-password" autocomplete="off" placeholder="••••••••" />
+                  <button type="button" class="secondary-btn" id="btn-admin-unlock">Yönetici Olarak Aç</button>
+                </div>
+                <div class="setting-row hidden" id="admin-active-row">
+                  <div>
+                    <strong>Yönetici Oturumu Aktif</strong>
+                    <span>Modem &amp; Radar ve Günlük sekmeleri açık.</span>
+                  </div>
+                  <button type="button" class="secondary-btn" id="btn-admin-lock">Kilitle</button>
                 </div>
               </article>
             </div>

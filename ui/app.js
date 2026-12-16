@@ -88,6 +88,7 @@
     logs: "Canlı Günlük",
   };
   function switchView(name) {
+    if ((name === "modems" || name === "logs") && !document.documentElement.classList.contains("fox-admin")) return;
     $$(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.view === name));
     $$(".view").forEach((v) => v.classList.toggle("active", v.id === `view-${name}`));
     $("#page-title").textContent = VIEW_TITLES[name] || "Fox";
@@ -98,8 +99,34 @@
   $$(".nav-btn").forEach((btn) => btn.addEventListener("click", () => switchView(btn.dataset.view)));
   $("#topbar-account-pill").addEventListener("click", () => switchView("accounts"));
   $("#btn-goto-modems").addEventListener("click", () => switchView("modems"));
+  async function refreshAdminUi() {
+    const a = api();
+    if (!a || !a.admin_status) return;
+    const st = await a.admin_status();
+    document.documentElement.classList.toggle("fox-admin", Boolean(st.unlocked));
+    $("#admin-login-row").classList.toggle("hidden", Boolean(st.unlocked));
+    $("#admin-active-row").classList.toggle("hidden", !st.unlocked);
+  }
+  $("#btn-admin-unlock").addEventListener("click", async () => {
+    const r = await api().admin_unlock($("#admin-password").value);
+    if (r && r.ok) {
+      $("#admin-password").value = "";
+      $("#admin-message").textContent = "Yönetici oturumu aktif.";
+      await refreshAdminUi();
+    } else {
+      $("#admin-message").textContent = (r && r.message) || "Şifre hatalı.";
+    }
+  });
+  $("#btn-admin-lock").addEventListener("click", async () => {
+    await api().admin_lock();
+    const cur = document.querySelector(".view.active")?.id;
+    if (cur === "view-modems" || cur === "view-logs") switchView("dashboard");
+    await refreshAdminUi();
+  });
+  $("#admin-password").addEventListener("keydown", (e) => { if (e.key === "Enter") $("#btn-admin-unlock").click(); });
+  refreshAdminUi();
   function applyUiMode(mode) {
-    const m = mode === "simple" ? "simple" : "advanced";
+    const m = "advanced";
     document.documentElement.dataset.mode = m;
     $$(".mode-btn").forEach((b) => b.classList.toggle("active", b.dataset.uiMode === m));
   }
@@ -131,11 +158,6 @@
     } else if (e.key === "Enter") {
       e.preventDefault();
       $("#btn-hero-connect").click();
-    } else if (e.key.toLowerCase() === "m") {
-      e.preventDefault();
-      const next = document.documentElement.dataset.mode === "simple" ? "advanced" : "simple";
-      applyUiMode(next);
-      if (api()) api().update_settings({ ui_mode: next });
     } else if (["1", "2", "3", "4", "5", "6"].includes(e.key)) {
       const order = ["dashboard", "modems", "dns", "accounts", "settings", "logs"];
       switchView(order[parseInt(e.key, 10) - 1]);
@@ -584,10 +606,7 @@
       banner.classList.add("hidden");
     }
     const apOn = Boolean(settings.auto_pilot);
-    $("#quick-autopilot-toggle").checked = apOn;
     $("#simple-autopilot-toggle").checked = apOn;
-    $("#sidebar-autopilot").classList.toggle("off", !apOn);
-    $("#sidebar-autopilot-text").textContent = apOn ? "7/24 İzliyor" : "Duraklatıldı";
     const pol = settings.other_device_policy || "ask";
     $$("[data-policy]").forEach((b) => b.classList.toggle("active", b.dataset.policy === pol));
     const radio = document.querySelector(`input[name="policy"][value="${pol}"]`);
@@ -926,7 +945,8 @@
       btn.classList.remove("spinning");
     }
   });
-  $("#btn-open-portal").addEventListener("click", () => api() && api().open_portal_browser());
+  const _btnPortal = $("#btn-open-portal");
+  if (_btnPortal) _btnPortal.addEventListener("click", () => api() && api().open_portal_browser());
   $("#btn-speed-test").addEventListener("click", async () => {
     if (!api()) return;
     const btn = $("#btn-speed-test");
@@ -986,7 +1006,7 @@
   }
   $$("[data-policy]").forEach((b) => b.addEventListener("click", () => setPolicy(b.dataset.policy)));
   $$('input[name="policy"]').forEach((r) => r.addEventListener("change", () => setPolicy(r.value)));
-  for (const el of [$("#quick-autopilot-toggle"), $("#simple-autopilot-toggle")]) {
+  for (const el of [$("#simple-autopilot-toggle")].filter(Boolean)) {
     el.addEventListener("change", async (e) => {
       if (api()) await api().update_settings({ auto_pilot: e.target.checked });
     });
