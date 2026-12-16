@@ -2,7 +2,7 @@
 
 > Her tilkide kuyruk yoktur.
 
-Fox, KYK / GSB yurt ağlarında (`GSBWIFI` / `wifi.gsb.gov.tr`) bağlantı, canlı kota takibi ve ağ yönetimini tek panelden yapan masaüstü uygulamasıdır. Sistem tepsisinde çalışır; bağlantıyı kurar, kotayı canlı gösterir ve oturum düşünce arka planda yeniler.
+Fox, KYK / GSB yurt ağlarında (`GSBWIFI` / `wifi.gsb.gov.tr`) bağlantı, canlı kota takibi ve ağ yönetimini tek panelden yapan masaüstü/android uygulamasıdır. Sistem tepsisinde çalışır; bağlantıyı kurar, kotayı canlı gösterir ve oturum düşünce arka planda yeniler.
 
 ## Görseller
 
