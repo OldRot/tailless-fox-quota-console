@@ -649,7 +649,7 @@
       pill.classList.add("connected");
       title = "GSB Wi-Fi Oturumu Aktif";
       sub = "İnternet doğrulandı • Canlı kota izleniyor";
-      btnText = "Yeniden Doğrula";
+      btnText = "Durumu Yenile";
       showDisc = true;
     } else if (overall === "connected_no_portal") {
       const ssidName = (st.wifi && st.wifi.ssid) || "GSBWIFI";
@@ -658,7 +658,7 @@
       pill.classList.add("connected");
       title = `${ssidName} Bağlantısı Aktif`;
       sub = `İnternet erişimi doğrulandı (${latTxt}) • Portal şu an yanıt vermiyor`;
-      btnText = "Kotayı Yenile";
+      btnText = "Durumu Yenile";
       showDisc = false;
     } else if (overall === "authenticated_limited") {
       hero.classList.add("state-warn");
