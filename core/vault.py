@@ -16,6 +16,7 @@ APP_NAME = "Fox"
 APP_DIR = Path(os.environ.get("APPDATA", Path.home())) / APP_NAME
 CONFIG_PATH = APP_DIR / "config.json"
 HISTORY_PATH = APP_DIR / "quota_history.json"
+_LEGACY_CACHE: list[dict[str, str]] | None = None
 class DATA_BLOB(ctypes.Structure):
     _fields_ = [
         ("cbData", wintypes.DWORD),
@@ -128,6 +129,8 @@ class Vault:
         self._data: dict[str, Any] = self._load_config()
         self._history: list[dict[str, Any]] = self._load_history()
         self._admin_unlocked = False
+        self._accounts_cache_key: Any = None
+        self._accounts_cache: list[dict[str, Any]] = []
     def _load_config(self) -> dict[str, Any]:
         if not self.config_path.exists():
             return {
@@ -227,6 +230,9 @@ class Vault:
     def list_accounts_safe(self) -> list[dict[str, Any]]:
         pass
         active_id = self._data.get("active_account_id")
+        key = (active_id, tuple((a.get("id"), a.get("tc_enc", ""), a.get("label", ""), a.get("last_owner_name", ""), a.get("last_remaining_mb"), a.get("last_total_mb"), a.get("last_sync")) for a in self._data.get("accounts", [])))
+        if getattr(self, "_accounts_cache_key", None) == key and getattr(self, "_accounts_cache", None):
+            return [dict(x) for x in self._accounts_cache]
         result = []
         for acc in self._data.get("accounts", []):
             try:
@@ -243,6 +249,8 @@ class Vault:
                 "last_total_mb": acc.get("last_total_mb"),
                 "last_sync": acc.get("last_sync"),
             })
+        self._accounts_cache_key = key
+        self._accounts_cache = [dict(x) for x in result]
         return result
     def get_active_account_id(self) -> str | None:
         active_id = self._data.get("active_account_id")
@@ -392,6 +400,9 @@ class Vault:
     @staticmethod
     def discover_legacy_configs() -> list[dict[str, str]]:
         pass
+        global _LEGACY_CACHE
+        if _LEGACY_CACHE is not None:
+            return [dict(x) for x in _LEGACY_CACHE]
         desktop = Path.home() / "Desktop"
         candidates = [
             ("Ana Hesap (Eski #1)", desktop / "gsb" / "gsbwifi-bypass" / "dist" / "config.ini"),
@@ -413,6 +424,7 @@ class Vault:
                 "path": str(path),
                 "tc_masked": mask_tc(tc),
             })
+        _LEGACY_CACHE = [dict(x) for x in found]
         return found
     @staticmethod
     def _parse_legacy_ini(path: Path) -> tuple[str, str]:

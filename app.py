@@ -261,7 +261,7 @@ def _start_control_server(engine: FoxEngine, window_ref: dict[str, Any]) -> Any:
                 res = engine.vault.lock_admin()
                 if win is not None:
                     try:
-                        win.evaluate_js("document.documentElement.classList.remove('fox-admin'); var a=document.getElementById('admin-login-row'), b=document.getElementById('admin-active-row'); if(a) a.classList.remove('hidden'); if(b) b.classList.add('hidden');")
+                        win.evaluate_js("document.documentElement.classList.remove('fox-admin'); var a=document.getElementById('admin-login-row'), b=document.getElementById('admin-active-row'); if(a) a.classList.remove('hidden'); if(b) b.classList.add('hidden'); var d=document.querySelector('.nav-btn[data-view=\"dashboard\"]'); if(d) d.click();")
                     except Exception:
                         pass
                 self._json(res)

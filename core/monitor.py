@@ -292,6 +292,8 @@ class FoxEngine:
                             "message": f"Kalan genel kotanız {primary.remaining_mb / 1024.0:.2f} GB seviyesine düştü.",
                         },
                     )
+                elif (primary.remaining_mb / 1024.0) > thresh_gb:
+                    self._low_quota_notified = False
         return status
     def refresh_all(self, force_portal: bool = True) -> dict[str, Any]:
         self._refresh_network_and_warp()
@@ -365,6 +367,11 @@ class FoxEngine:
         warp_was_paused: bool,
         source: str,
     ) -> dict[str, Any]:
+        def _restore_warp() -> None:
+            if warp_was_paused:
+                self._set_busy(True, "Cloudflare WARP yeniden etkinleştiriliyor…")
+                ok_w, msg_w = connect_warp(wait_sec=5.0)
+                self.add_log("info" if ok_w else "warn", msg_w)
         if result.status in ("connected", "already_connected"):
             self.bandwidth.reset_session()
             if result.portal_status:
@@ -405,6 +412,7 @@ class FoxEngine:
                     "created_at": result.pending_kick.created_at,
                 }
             self.add_log("warn", "Başka bir cihazda aktif oturum bulundu. Kullanıcı onayı bekleniyor.")
+            _restore_warp()
             self._emit("kick_prompt", dict(self._pending_kick_info))
             return {
                 "ok": False,
@@ -424,6 +432,7 @@ class FoxEngine:
         else:
             self._cooldown_until = time.time() + 30
             self.add_log("error", result.message)
+        _restore_warp()
         self._refresh_network_and_warp()
         return {"ok": False, "status": result.status, "message": result.message}
     def resolve_kick_prompt(self, confirm: bool, remember_auto: bool = False) -> dict[str, Any]:
